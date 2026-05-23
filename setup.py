@@ -14,15 +14,12 @@ setup(
   license='MIT',
   package_data={'': ['helpers/chi2_lookup_table.npy', 'templates/*']},
   install_requires=[
-    'numpy',
-    'cffi',
     'sympy',
+    'numpy',
+    'scipy',
+    'tqdm',
+    'cffi',
   ],
-  extras_require={
-    'dev': [
-      'scipy',
-    ],
-  },
   ext_modules=[],
   description="Kalman filter library",
   long_description='See https://github.com/commaai/rednose',
