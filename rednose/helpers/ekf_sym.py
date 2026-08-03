@@ -467,9 +467,16 @@ class EKF_sym():
     # rewind
     if self.filter_time is not None and t < self.filter_time:
       if len(self.rewind_t) == 0 or t < self.rewind_t[0] or t < self.rewind_t[-1] - self.max_rewind_age:
-        self.logger.error(f"observation too old at {t:.3f} with filter at {self.filter_time:.3f}, ignoring")
-        return None
-      rewound = self.rewind(t)
+        if self.filter_time - t < self.max_rewind_age:
+          # Only slightly stale (e.g. camera vs publish clock jitter) and no rewind
+          # state to go back to: apply the observation at the current filter time.
+          t = self.filter_time
+          rewound = []
+        else:
+          self.logger.error(f"observation too old at {t:.3f} with filter at {self.filter_time:.3f}, ignoring")
+          return None
+      else:
+        rewound = self.rewind(t)
     else:
       rewound = []
 

@@ -88,10 +88,17 @@ std::optional<Estimate> EKFSym::predict_and_update_batch(double t, int kind, std
   std::deque<Observation> rewound;
   if (!std::isnan(this->filter_time) && t < this->filter_time) {
     if (this->rewind_t.empty() || t < this->rewind_t.front() || t < this->rewind_t.back() - this->max_rewind_age) {
-      LOGD("observation too old at %f with filter at %f, ignoring!", t, this->filter_time);
-      return std::nullopt;
+      if (this->filter_time - t < this->max_rewind_age) {
+        // Only slightly stale (e.g. camera vs publish clock jitter) and no rewind
+        // state to go back to: apply the observation at the current filter time.
+        t = this->filter_time;
+      } else {
+        LOGD("observation too old at %f with filter at %f, ignoring!", t, this->filter_time);
+        return std::nullopt;
+      }
+    } else {
+      rewound = this->rewind(t);
     }
-    rewound = this->rewind(t);
   }
 
   Observation obs;
