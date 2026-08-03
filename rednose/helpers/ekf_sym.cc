@@ -6,7 +6,7 @@ using namespace Eigen;
 
 EKFSym::EKFSym(std::string name_, Map<MatrixXdr> Q_, Map<VectorXd> x_initial, Map<MatrixXdr> P_initial, int dim_main_,
     int dim_main_err_, int N_, int dim_augment_, int dim_augment_err_, std::vector<int> maha_test_kinds_,
-    std::vector<int> quaternion_idxs_, std::vector<std::string> global_vars_, double max_rewind_age_)
+    std::vector<int> quaternion_idxs_, std::vector<std::string> global_vars_, double max_rewind_age_, double stale_tolerance_)
 {
   // TODO: add logger
   this->ekf = ekf_lookup(name_);
@@ -39,6 +39,7 @@ EKFSym::EKFSym(std::string name_, Map<MatrixXdr> Q_, Map<VectorXd> x_initial, Ma
   this->Q = Q_;
 
   this->max_rewind_age = max_rewind_age_;
+  this->stale_tolerance = stale_tolerance_;
   this->init_state(x_initial, P_initial, NAN);
 }
 
@@ -88,7 +89,7 @@ std::optional<Estimate> EKFSym::predict_and_update_batch(double t, int kind, std
   std::deque<Observation> rewound;
   if (!std::isnan(this->filter_time) && t < this->filter_time) {
     if (this->rewind_t.empty() || t < this->rewind_t.front() || t < this->rewind_t.back() - this->max_rewind_age) {
-      if (this->filter_time - t < this->max_rewind_age) {
+      if (this->filter_time - t < this->stale_tolerance) {
         // Only slightly stale (e.g. camera vs publish clock jitter) and no rewind
         // state to go back to: apply the observation at the current filter time.
         t = this->filter_time;

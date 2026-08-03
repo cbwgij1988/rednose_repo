@@ -219,7 +219,7 @@ def gen_code(folder, name, f_sym, dt_sym, x_sym, obs_eqs, dim_x, dim_err, eskf_p
 
 class EKF_sym():
   def __init__(self, folder, name, Q, x_initial, P_initial, dim_main, dim_main_err,  # pylint: disable=dangerous-default-value
-               N=0, dim_augment=0, dim_augment_err=0, maha_test_kinds=[], quaternion_idxs=[], global_vars=None, max_rewind_age=1.0, logger=logging):
+               N=0, dim_augment=0, dim_augment_err=0, maha_test_kinds=[], quaternion_idxs=[], global_vars=None, max_rewind_age=1.0, stale_tolerance=0.01, logger=logging):
     """Generates process function and all observation functions for the kalman filter."""
     self.msckf = N > 0
     self.N = N
@@ -250,6 +250,7 @@ class EKF_sym():
 
     # rewind stuff
     self.max_rewind_age = max_rewind_age
+    self.stale_tolerance = stale_tolerance
     self.rewind_t = []
     self.rewind_states = []
     self.rewind_obscache = []
@@ -467,7 +468,7 @@ class EKF_sym():
     # rewind
     if self.filter_time is not None and t < self.filter_time:
       if len(self.rewind_t) == 0 or t < self.rewind_t[0] or t < self.rewind_t[-1] - self.max_rewind_age:
-        if self.filter_time - t < self.max_rewind_age:
+        if self.filter_time - t < self.stale_tolerance:
           # Only slightly stale (e.g. camera vs publish clock jitter) and no rewind
           # state to go back to: apply the observation at the current filter time.
           t = self.filter_time

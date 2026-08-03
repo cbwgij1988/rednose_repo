@@ -47,7 +47,8 @@ public:
       Eigen::Map<MatrixXdr> P_initial, int dim_main, int dim_main_err, int N = 0, int dim_augment = 0,
       int dim_augment_err = 0, std::vector<int> maha_test_kinds = std::vector<int>(),
       std::vector<int> quaternion_idxs = std::vector<int>(),
-      std::vector<std::string> global_vars = std::vector<std::string>(), double max_rewind_age = 1.0);
+      std::vector<std::string> global_vars = std::vector<std::string>(), double max_rewind_age = 1.0,
+      double stale_tolerance = 0.01);
   void init_state(Eigen::Map<Eigen::VectorXd> state, Eigen::Map<MatrixXdr> covs, double filter_time);
 
   Eigen::VectorXd state();
@@ -101,6 +102,7 @@ private:
 
   // rewind stuff
   double max_rewind_age;
+  double stale_tolerance;
   std::deque<double> rewind_t;
   std::deque<std::pair<Eigen::VectorXd, MatrixXdr>> rewind_states;
   std::deque<Observation> rewind_obscache;
